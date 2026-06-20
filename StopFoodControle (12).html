@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Stop Food Controle</title>
@@ -242,6 +242,42 @@ function showErr(m){
   if(s){s.style.opacity='0';setTimeout(function(){s.style.display='none';},350);}
   if(e){e.style.display='flex';document.getElementById('errmsg').textContent=String(m||'').slice(0,300);}
 }
+/* ── Custom Toast (substitui alert) ── */
+(function(){
+  var container;
+  function getContainer(){
+    if(!container){
+      container=document.createElement('div');
+      container.id='sf-toasts';
+      container.style.cssText='position:fixed;top:16px;right:16px;z-index:999999;display:flex;flex-direction:column;gap:8px;max-width:340px;pointer-events:none;';
+      document.body.appendChild(container);
+    }
+    return container;
+  }
+  window.alert=function(msg){
+    var c=getContainer();
+    var t=document.createElement('div');
+    var isErr=/erro|falha|inválid|obrigatório/i.test(msg);
+    var isOk=/sucesso|salvo|adicionado|atualizado|removido|criado|exportado|importado|zerado|limpo/i.test(msg);
+    var color=isErr?'#ef4444':isOk?'#22c55e':'#f59e0b';
+    var icon=isErr?'⚠️':isOk?'✅':'ℹ️';
+    t.style.cssText='background:#111827;border:1px solid '+color+';border-left:4px solid '+color+';border-radius:10px;padding:12px 16px;color:#e8edf5;font-size:13px;font-weight:500;font-family:system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,0.5);pointer-events:all;display:flex;align-items:flex-start;gap:10px;animation:sfToastIn .2s ease;line-height:1.5;';
+    t.innerHTML='<span style="font-size:16px;flex-shrink:0">'+icon+'</span><span style="flex:1">'+String(msg)+'</span>';
+    var close=document.createElement('button');
+    close.innerHTML='×';
+    close.style.cssText='background:none;border:none;color:#64748b;cursor:pointer;font-size:18px;line-height:1;padding:0 0 0 8px;flex-shrink:0;';
+    close.onclick=function(){t.remove();};
+    t.appendChild(close);
+    c.appendChild(t);
+    if(!document.getElementById('sf-toast-style')){
+      var s=document.createElement('style');
+      s.id='sf-toast-style';
+      s.textContent='@keyframes sfToastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}';
+      document.head.appendChild(s);
+    }
+    setTimeout(function(){if(t.parentNode)t.remove();},4000);
+  };
+})();
 window.safeConfirm=function(m){try{return window.confirm(m)!==false;}catch(e){return true;}};
 window.onerror=function(msg,src,line,col,err){
   var root=document.getElementById('root');
@@ -356,6 +392,7 @@ const FontInjector = () => {
       ::-webkit-scrollbar-thumb { background: #1c2538; border-radius: 3px; }
       ::-webkit-scrollbar-thumb:hover { background: #2a3650; }
       input:focus, select:focus, textarea:focus { outline: none; border-color: #f59e0b !important; box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
+      input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
       @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
       @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
@@ -442,10 +479,10 @@ const INITIAL_PRODUCTS = [
   { id: 16, code: "P016", name: "Chocolate preto nobre ralado Divine", category: "Doces e Sobremesas", unit: "cx", minStock: 2, maxStock: 0, currentStock: 0, supplier: "Divine", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 22, code: "P022", name: "Creme de avelã balde 3kg", category: "Doces e Sobremesas", unit: "un", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Egil", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 21, code: "P021", name: "Creme de leite ninho bisnaga", category: "Doces e Sobremesas", unit: "un", minStock: 2, maxStock: 0, currentStock: 0, supplier: "Lucrima", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
-  { id: 19, code: "P019", name: "Creme de pistache balde 3kg", category: "Doces e Sobremesas", unit: "un", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Egil ", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "CREMI SOBREMESAS": 0, "LÉVI": 0, "COZINHA MASTER": 0}, produzido: true, active: true },
+  { id: 19, code: "P019", name: "Creme de pistache balde 3kg", category: "Doces e Sobremesas", unit: "un", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Egil", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "CREMI SOBREMESAS": 0, "LÉVI": 0, "COZINHA MASTER": 0}, produzido: true, active: true },
   { id: 23, code: "P023", name: "Kinder ovo un", category: "Doces e Sobremesas", unit: "un", minStock: 10, maxStock: 0, currentStock: 0, supplier: "Atacado", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
-  { id: 26, code: "P026", name: "M&m's", category: "Doces e Sobremesas", unit: "un", minStock: 2, maxStock: 0, currentStock: 0, supplier: "Atacado ", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
-  { id: 25, code: "P025", name: "Negresgo triturado", category: "Doces e Sobremesas", unit: "kg", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Dellys", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
+  { id: 26, code: "P026", name: "M&m's", category: "Doces e Sobremesas", unit: "un", minStock: 2, maxStock: 0, currentStock: 0, supplier: "Atacado", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
+  { id: 25, code: "P025", name: "Negresco triturado", category: "Doces e Sobremesas", unit: "kg", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Dellys", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 18, code: "P018", name: "Nutella balde 3kg", category: "Doces e Sobremesas", unit: "un", minStock: 2, maxStock: 0, currentStock: 0, supplier: "Dellys", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 20, code: "P020", name: "Pistache em grãos", category: "Doces e Sobremesas", unit: "un", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Dellys", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 24, code: "P024", name: "Recheio Galak & Oreo", category: "Doces e Sobremesas", unit: "un", minStock: 2, maxStock: 0, currentStock: 0, supplier: "Dellys", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0, "FORNITO": 1}, produzido: true, active: true },
@@ -456,11 +493,11 @@ const INITIAL_PRODUCTS = [
   { id: 43, code: "P043", name: "Alga Nori sushi", category: "Grãos", unit: "un", minStock: 100, maxStock: 0, currentStock: 0, supplier: "Tokudai", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0, "LÉVI": 50}, produzido: true, active: true },
   { id: 40, code: "P040", name: "Arroz branco", category: "Grãos", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 41, code: "P041", name: "Arroz japonês grão curto", category: "Grãos", unit: "kg", minStock: 10, maxStock: 0, currentStock: 0, supplier: "Frumar", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 5, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
-  { id: 42, code: "P042", name: "Gergilim branco", category: "Grãos", unit: "kg", minStock: 2, maxStock: 0, currentStock: 0, supplier: "Tokudai", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 1, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
+  { id: 42, code: "P042", name: "Gergelim branco", category: "Grãos", unit: "kg", minStock: 2, maxStock: 0, currentStock: 0, supplier: "Tokudai", marca: "", location: "Estoque Seco", price: 0, priceUnit: "un", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 1, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 56, code: "P056", name: "Abacate avocado", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 44, code: "P044", name: "Alface americana", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["JACA BURGUER"], kitchenMinStock: {}, produzido: true, active: true },
-  { id: 160, code: "P160", name: "Alface crespa ", category: "Hortifrúti", unit: "un", minStock: 8, maxStock: 0, currentStock: 0, supplier: "Ceasa ", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER", "LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 3, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
-  { id: 166, code: "P166", name: "Alface roxa", category: "Hortifrúti", unit: "un", minStock: 6, maxStock: 0, currentStock: 0, supplier: "Ceasa ", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 2, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
+  { id: 160, code: "P160", name: "Alface crespa", category: "Hortifrúti", unit: "un", minStock: 8, maxStock: 0, currentStock: 0, supplier: "Ceasa", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER", "LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 3, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
+  { id: 166, code: "P166", name: "Alface roxa", category: "Hortifrúti", unit: "un", minStock: 6, maxStock: 0, currentStock: 0, supplier: "Ceasa", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 2, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 48, code: "P048", name: "Cebola", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 49, code: "P049", name: "Cebola roxa", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 54, code: "P054", name: "Cebolete", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER", "LÉVI", "FORNITO"], kitchenMinStock: {}, produzido: true, active: true },
@@ -468,14 +505,14 @@ const INITIAL_PRODUCTS = [
   { id: 57, code: "P057", name: "Manga", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 52, code: "P052", name: "Manjericão", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["FORNITO", "LÉVI"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 53, code: "P053", name: "Morango", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["FORNITO"], kitchenMinStock: {}, produzido: true, active: true },
-  { id: 50, code: "P050", name: "Ovos (pente 30un)", category: "Hortifrúti", unit: "cx", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Ceasa ", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 360, kitchens: ["COZINHA MASTER"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 30, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
+  { id: 50, code: "P050", name: "Ovos (pente 30un)", category: "Hortifrúti", unit: "cx", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Ceasa", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 360, kitchens: ["COZINHA MASTER"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 30, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 55, code: "P055", name: "Pepino japonês", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 59, code: "P059", name: "Pimenta", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: [], kitchenMinStock: {}, produzido: true, active: true },
   { id: 47, code: "P047", name: "Rúcula", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["LÉVI"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 51, code: "P051", name: "Tempero verde", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER", "LÉVI", "FORNITO"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 45, code: "P045", name: "Tomate", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER", "JACA BURGUER"], kitchenMinStock: {}, produzido: true, active: true },
   { id: 46, code: "P046", name: "Tomate cereja", category: "Hortifrúti", unit: "un", minStock: 0, maxStock: 0, currentStock: 0, supplier: "", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["LÉVI", "FORNITO"], kitchenMinStock: {}, produzido: true, active: true },
-  { id: 77, code: "P077", name: "Bacon cubos", category: "Laticínios", unit: "cx", minStock: 2, maxStock: 0, currentStock: 0, supplier: "SOS alimentos ", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: false, perishable: true, unitsPerBox: 12, kitchens: ["COZINHA MASTER", "JACA BURGUER"], kitchenMinStock: {"JACA BURGUER": 8, "FORNITO": 0, "COZINHA MASTER": 8, "LÉVI": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
+  { id: 77, code: "P077", name: "Bacon cubos", category: "Laticínios", unit: "cx", minStock: 2, maxStock: 0, currentStock: 0, supplier: "SOS alimentos", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: false, perishable: true, unitsPerBox: 12, kitchens: ["COZINHA MASTER", "JACA BURGUER"], kitchenMinStock: {"JACA BURGUER": 8, "FORNITO": 0, "COZINHA MASTER": 8, "LÉVI": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 76, code: "P076", name: "Bacon fatiado", category: "Laticínios", unit: "cx", minStock: 4, maxStock: 0, currentStock: 0, supplier: "PMI", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: false, perishable: true, unitsPerBox: 12, kitchens: ["JACA BURGUER"], kitchenMinStock: {"FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0, "JACA BURGUER": 20}, produzido: true, active: true },
   { id: 69, code: "P069", name: "Catupiry bisnaga", category: "Laticínios", unit: "cx", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Pmi", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: false, perishable: true, unitsPerBox: 12, kitchens: ["JACA BURGUER", "FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 1, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 70, code: "P070", name: "Cream cheese bisnaga", category: "Laticínios", unit: "cx", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Frumar", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "un", critical: false, perishable: true, unitsPerBox: 6, kitchens: ["LÉVI", "FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 1, "LÉVI": 2, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
@@ -519,7 +556,7 @@ const INITIAL_PRODUCTS = [
   { id: 99, code: "P099", name: "Calabresa fatiada", category: "Proteínas", unit: "cx", minStock: 4, maxStock: 0, currentStock: 0, supplier: "Dellys", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "cx", critical: false, perishable: false, unitsPerBox: 3, kitchens: ["COZINHA MASTER", "FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 2, "LÉVI": 0, "COZINHA MASTER": 3, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 108, code: "P108", name: "Camarão empanado", category: "Proteínas", unit: "cx", minStock: 6, maxStock: 0, currentStock: 0, supplier: "Frumar", marca: "", location: "Câmara Congelada", price: 0, priceUnit: "cx", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER", "LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 4}, produzido: true, active: true },
   { id: 107, code: "P107", name: "Camarão G eviscerado", category: "Proteínas", unit: "kg", minStock: 3, maxStock: 0, currentStock: 0, supplier: "Frumar", marca: "", location: "Câmara Congelada", price: 0, priceUnit: "kg", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["FORNITO", "LÉVI"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 1, "LÉVI": 1, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
-  { id: 103, code: "P103", name: "Coração graudo limpo", category: "Proteínas", unit: "kg", minStock: 30, maxStock: 0, currentStock: 0, supplier: "SOS alimentos ", marca: "", location: "Câmara Congelada", price: 0, priceUnit: "kg", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 15, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
+  { id: 103, code: "P103", name: "Coração graudo limpo", category: "Proteínas", unit: "kg", minStock: 30, maxStock: 0, currentStock: 0, supplier: "SOS alimentos", marca: "", location: "Câmara Congelada", price: 0, priceUnit: "kg", critical: true, perishable: true, unitsPerBox: 1, kitchens: ["COZINHA MASTER"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 15, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 102, code: "P102", name: "Filé mignon a vácuo", category: "Proteínas", unit: "kg", minStock: 100, maxStock: 0, currentStock: 0, supplier: "Boi Gaúcho", marca: "", location: "Câmara Fria Resfriada", price: 0, priceUnit: "kg", critical: false, perishable: false, unitsPerBox: 1, kitchens: ["COZINHA MASTER", "FORNITO"], kitchenMinStock: {"JACA BURGUER": 0, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: false, active: true },
   { id: 93, code: "P093", name: "Hambúrguer Costela 160g", category: "Proteínas", unit: "fardo", minStock: 16, maxStock: 0, currentStock: 0, supplier: "Du burguer", marca: "", location: "Câmara Congelada", price: 0, priceUnit: "fardo", critical: false, perishable: false, unitsPerBox: 72, kitchens: ["JACA BURGUER"], kitchenMinStock: {"JACA BURGUER": 300, "FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0}, produzido: true, active: true },
   { id: 95, code: "P095", name: "Hambúrguer vegetariano 110g", category: "Proteínas", unit: "cx", minStock: 1, maxStock: 0, currentStock: 0, supplier: "Dellys", marca: "", location: "Câmara Congelada", price: 0, priceUnit: "cx", critical: false, perishable: false, unitsPerBox: 24, kitchens: ["JACA BURGUER"], kitchenMinStock: {"FORNITO": 0, "LÉVI": 0, "COZINHA MASTER": 0, "CREMI SOBREMESAS": 0, "JACA BURGUER": 12}, produzido: true, active: true },
@@ -759,11 +796,8 @@ const PRODUCT_SUPPLIER_MAP = {
 };
 const fmt = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
 const getBrasiliaDate = () => {
-  const now = /* @__PURE__ */ new Date();
-  const brasilia = new Date(now.getTime() - (now.getTimezoneOffset() + -3 * 60) * 6e4);
-  const local = /* @__PURE__ */ new Date();
   const offset = -3 * 60;
-  const d = new Date(Date.now() + (offset - -(/* @__PURE__ */ new Date()).getTimezoneOffset()) * 6e4);
+  const d = new Date(Date.now() + (offset - -(new Date()).getTimezoneOffset()) * 6e4);
   return d.toISOString().split("T")[0];
 };
 const getBrasiliaDateBR = () => {
